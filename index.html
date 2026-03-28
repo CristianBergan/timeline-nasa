@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storia dei Razzi — 1800 · 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@400;600;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:#04060e;color:#dde2f0;font-family:'Barlow Condensed',sans-serif;}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+#hdr{position:fixed;top:0;left:0;right:0;height:52px;z-index:200;background:rgba(4,6,14,.97);border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;}
+#hdr h1{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;color:#dde2f0;}
+#legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.62rem;font-family:'Space Mono',monospace;opacity:.72;}
+.ld{display:flex;align-items:center;gap:4px;}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+#vp{position:fixed;top:52px;left:0;right:0;bottom:32px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;cursor:grab;}
+#vp:active{cursor:grabbing;}
+#vp::-webkit-scrollbar{height:4px;}
+#vp::-webkit-scrollbar-track{background:rgba(255,255,255,.04);}
+#vp::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px;}
+#inner{position:relative;height:100%;}
+#axisline{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18) 2%,rgba(255,255,255,.18) 98%,transparent);z-index:1;}
+.ylbl{position:absolute;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.1em;color:rgba(255,255,255,.25);white-space:nowrap;transform:translateX(-50%);}
+.ytick{position:absolute;width:1px;background:rgba(255,255,255,.15);}
+.card{position:absolute;width:160px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:6px;overflow:hidden;cursor:pointer;transition:transform .15s,background .15s,border-color .15s;z-index:10;}
+.card:hover,.card:active{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.28);transform:translateY(-3px);z-index:20;}
+.cimg{width:100%;height:72px;object-fit:cover;display:block;background:rgba(255,255,255,.04);}
+.cimg-fb{width:100%;height:72px;display:flex;align-items:center;justify-content:center;font-size:32px;}
+.cbody{padding:7px 9px 9px;}
+.cyr{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:2px;}
+.ctitle{font-size:.8rem;font-weight:700;line-height:1.2;color:#dde2f0;margin-bottom:4px;}
+.cbadge{display:inline-block;font-size:.48rem;font-family:'Space Mono',monospace;letter-spacing:.06em;padding:1px 6px;border-radius:2px;}
+.ok{background:rgba(52,211,153,.15);color:#34d399;}
+.fail{background:rgba(248,113,113,.15);color:#f87171;}
+.conn{position:absolute;width:1px;background:rgba(255,255,255,.08);pointer-events:none;z-index:0;}
+#modal{position:fixed;inset:0;z-index:500;background:rgba(4,6,14,.94);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px;}
+#modal.open{display:flex;}
+#mbox{width:100%;max-width:480px;max-height:88vh;background:#0c0f1c;border:1px solid rgba(255,255,255,.1);border-radius:8px;overflow:hidden;overflow-y:auto;}
+#mhead{width:100%;height:190px;object-fit:cover;display:block;background:#111;}
+#mhead-fb{width:100%;height:190px;display:none;align-items:center;justify-content:center;font-size:72px;}
+#mbody{padding:16px 20px 20px;}
+#mnat{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px;}
+#mtitle{font-size:1.5rem;font-weight:900;line-height:1.1;margin-bottom:4px;}
+#mdate{font-family:'Space Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.4);letter-spacing:.1em;margin-bottom:12px;}
+#mdesc{font-size:.88rem;line-height:1.65;color:rgba(221,226,240,.85);margin-bottom:12px;}
+#mstats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;}
+.sc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:6px 8px;}
+.sl{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.1em;color:rgba(255,255,255,.4);text-transform:uppercase;margin-bottom:2px;}
+.sv{font-size:.82rem;font-weight:700;}
+#mclose{width:100%;background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:10px;cursor:pointer;border-radius:4px;transition:all .2s;}
+#mclose:hover{border-color:rgba(255,255,255,.3);color:#dde2f0;}
+#footer{position:fixed;bottom:0;left:0;right:0;height:32px;z-index:200;background:rgba(4,6,14,.96);border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 16px;gap:12px;}
+#fyr{font-family:'Space Mono',monospace;font-size:.6rem;color:rgba(255,255,255,.35);letter-spacing:.1em;min-width:36px;}
+#pbw{flex:1;height:2px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
+#pb{height:100%;width:0%;background:linear-gradient(90deg,#a78bfa,#fb923c,#f87171,#60a5fa,#34d399);border-radius:2px;}
+#fhint{font-family:'Space Mono',monospace;font-size:.52rem;color:rgba(255,255,255,.18);white-space:nowrap;}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<header id="hdr">
+  <h1>🚀 Storia dei Razzi — 1800 · 2026</h1>
+  <div id="legend">
+    <div class="ld"><div class="dot" style="background:#a78bfa"></div>Pionieri</div>
+    <div class="ld"><div class="dot" style="background:#fb923c"></div>WW2/V2</div>
+    <div class="ld"><div class="dot" style="background:#f87171"></div>URSS</div>
+    <div class="ld"><div class="dot" style="background:#60a5fa"></div>NASA/USA</div>
+    <div class="ld"><div class="dot" style="background:#fbbf24"></div>Internaz.</div>
+    <div class="ld"><div class="dot" style="background:#34d399"></div>Privati</div>
+  </div>
+</header>
+<div id="vp"><div id="inner"><div id="axisline"></div></div></div>
+<div id="modal">
+  <div id="mbox">
+    <img id="mhead" src="" alt="" referrerpolicy="no-referrer">
+    <div id="mhead-fb"></div>
+    <div id="mbody">
+      <div id="mnat"></div><div id="mtitle"></div><div id="mdate"></div>
+      <div id="mdesc"></div><div id="mstats"></div>
+      <button id="mclose">✕ &nbsp;Chiudi</button>
+    </div>
+  </div>
+</div>
+<div id="footer">
+  <span id="fyr">1800</span>
+  <div id="pbw"><div id="pb"></div></div>
+  <span id="fhint">← scorri → &nbsp;|&nbsp; tocca per dettagli</span>
+</div>
+<script>
+const S=1800,E=2027,YW=120,PAD=60,ROWS=2,CW=160,CH=152,GAP=8;
+const MN=['','Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const THEME={
+  early:{col:'#a78bfa',bg:'rgba(167,139,250,.15)',emoji:'🔭'},
+  ww2:  {col:'#fb923c',bg:'rgba(251,146,60,.15)', emoji:'💣'},
+  ussr: {col:'#f87171',bg:'rgba(248,113,113,.15)',emoji:'☭'},
+  us:   {col:'#60a5fa',bg:'rgba(96,165,250,.15)', emoji:'🦅'},
+  intl: {col:'#fbbf24',bg:'rgba(251,191,36,.15)', emoji:'🌍'},
+  priv: {col:'#34d399',bg:'rgba(52,211,153,.15)', emoji:'🚀'},
+};
+
+const EVT=[
+{id:'congreve',  track:'top',nation:'early',year:1804,emoji:'💥',outcome:'ok',title:'Razzi Congreve',img:'https://upload.wikimedia.org/wikipedia/commons/8/87/Congreve_rocket.jpg',desc:'William Congreve sviluppò razzi militari a polvere nera ispirati ai razzi Mysorean indiani. Usati a Copenaghen (1807) e nella Guerra del 1812. Gittata 3 km.',stats:[{l:'Gittata',v:'3 km'},{l:'Propellente',v:'Polvere nera'},{l:'Uso',v:'Militare navale'},{l:'Paese',v:'UK'}]},
+{id:'hale',      track:'top',nation:'early',year:1844,emoji:'🌀',outcome:'ok',title:'Razzo Hale (rotante)',img:'https://upload.wikimedia.org/wikipedia/commons/b/b0/Hale_rocket_-_Smithsonian.jpg',desc:'William Hale inventò la stabilizzazione per rotazione, eliminando il bastone. Più preciso, usato nella Guerra Messico-USA (1846) e nella Guerra Civile.',stats:[{l:'Novità',v:'Stabilizzazione rotante'},{l:'Guerra',v:'Messico-USA 1846'},{l:'Inventore',v:'William Hale'},{l:'Anno',v:'1844'}]},
+{id:'tsiol',     track:'top',nation:'early',year:1903,emoji:'📐',outcome:'ok',title:'Tsiolkovsky: Equazione del Razzo',img:'https://upload.wikimedia.org/wikipedia/commons/0/06/Tsiolkovsky.jpg',desc:'Konstantin Tsiolkovsky derivò l\'equazione fondamentale del razzo e propose O₂/H₂ liquidi come carburante. Padre teorico dell\'astronautica.',stats:[{l:'Formula',v:'Δv = ve·ln(m₀/mf)'},{l:'Carburante',v:'O₂+H₂ liquidi'},{l:'Concetti',v:'Multistadio, orbita'},{l:'Anno',v:'1903'}]},
+{id:'oberth',    track:'top',nation:'early',year:1923,emoji:'📚',outcome:'ok',title:'Oberth: Razzi nello Spazio',img:'https://upload.wikimedia.org/wikipedia/commons/3/30/Hermann_Oberth.jpg',desc:'Hermann Oberth pubblicò "Il Razzo verso gli Spazi Interplanetari" (1923), dimostrando matematicamente il volo spaziale. Ispirò Von Braun.',stats:[{l:'Libro',v:'Der Rakete (1923)'},{l:'Allievo famoso',v:'Von Braun'},{l:'Fondato',v:'VfR 1927'},{l:'Paese',v:'Germania'}]},
+{id:'goddard26', track:'bot',nation:'early',year:1926,month:3,emoji:'🔬',outcome:'ok',title:'Goddard: Primo Razzo Liquido',img:'https://upload.wikimedia.org/wikipedia/commons/6/6d/Robert_H._Goddard.jpg',desc:'Robert Goddard lanciò il primo razzo a propellente liquido (benzina+O₂) il 16 marzo 1926 ad Auburn, MA. 2.5 sec, altezza 12 m.',stats:[{l:'Data',v:'16 mar 1926'},{l:'Carburante',v:'Benzina+O₂'},{l:'Altezza',v:'12.5 m'},{l:'Durata',v:'2.5 secondi'}]},
+{id:'peenemunde',track:'top',nation:'ww2',year:1937,emoji:'🏭',outcome:'ok',title:'Peenemünde — Centro V-2',img:'https://upload.wikimedia.org/wikipedia/commons/6/60/Bundesarchiv_Bild_141-1880%2C_Peem%C3%BCnde%2C_Raketenversuchsanstalt.jpg',desc:'Il centro di Peenemünde, guidato da Von Braun e Dornberger, sviluppò l\'A-4/V-2. 20.000 persone al lavoro.',stats:[{l:'Fondato',v:'1937'},{l:'Direttore',v:'Von Braun'},{l:'Personale',v:'~20.000'},{l:'Luogo',v:'Germania'}]},
+{id:'a4',        track:'top',nation:'ww2',year:1942,month:10,emoji:'🎯',outcome:'ok',title:'A-4/V-2 — Raggiunge lo Spazio',img:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Bundesarchiv_Bild_141-1906%2C_Peem%C3%BCnde%2C_Start_einer_V2.jpg',desc:'3 ottobre 1942: l\'A-4 raggiunse 84.5 km, primo veicolo umano a toccare lo spazio. Von Braun: "Funzionò perfettamente — atterrò sul pianeta sbagliato."',stats:[{l:'Data',v:'3 ott 1942'},{l:'Altitudine',v:'84.5 km'},{l:'Gittata',v:'320 km'},{l:'Peso',v:'12.500 kg'}]},
+{id:'v2london',  track:'top',nation:'ww2',year:1944,month:9,emoji:'💀',outcome:'fail',title:'V-2 su Londra',img:'https://upload.wikimedia.org/wikipedia/commons/b/b8/Bundesarchiv_Bild_141-1898%2C_Abschuss_einer_V2.jpg',desc:'8 settembre 1944: primo V-2 su Londra. 3.170 V-2 totali lanciati. Uccisero più operai schiavi costruttori (10.000+) che vittime civili (~9.000).',stats:[{l:'Prima caduta',v:'8 set 1944'},{l:'Lanci totali',v:'3.170'},{l:'Vittime civili',v:'~9.000'},{l:'Operai morti',v:'>10.000'}]},
+{id:'paperclip', track:'bot',nation:'ww2',year:1945,month:9,emoji:'📎',outcome:'ok',title:'Operazione Paperclip',img:'https://upload.wikimedia.org/wikipedia/commons/5/52/Operation_paperclip.jpg',desc:'Gli USA portarono 125 scienziati tedeschi incluso Von Braun. La tecnologia V-2 divenne la base del Saturn V e dell\'R-7 sovietico.',stats:[{l:'Scienziati USA',v:'125 tedeschi'},{l:'Capo',v:'Von Braun'},{l:'URSS prese',v:'Gruppo Gröttrup'},{l:'Eredità',v:'Saturn V + R-7'}]},
+{id:'sputnik1',  track:'top',nation:'ussr',year:1957,month:10,emoji:'📡',outcome:'ok',title:'Sputnik 1 — Primo Satellite',img:'https://upload.wikimedia.org/wikipedia/commons/b/be/Sputnik_asm.jpg',desc:'Primo satellite artificiale della storia. 4 ottobre 1957: inizio della Space Race. Il segnale "beep beep" creò la Sputnik Crisis negli USA.',stats:[{l:'Orbita',v:'228×947 km'},{l:'Peso',v:'83.6 kg'},{l:'Periodo',v:'96.2 min'},{l:'Data',v:'4 ott 1957'}]},
+{id:'sputnik2',  track:'top',nation:'ussr',year:1957,month:11,emoji:'🐕',outcome:'ok',title:'Sputnik 2 — Laika',img:'https://upload.wikimedia.org/wikipedia/commons/9/9c/Laika_%281957_photo%29.jpg',desc:'Laika, primo essere vivente in orbita. Morì per surriscaldamento entro poche ore. La verità rivelata solo nel 2002.',stats:[{l:'Passeggero',v:'Laika (cane)'},{l:'Peso',v:'508 kg'},{l:'Orbita',v:'212×1660 km'},{l:'Data',v:'3 nov 1957'}]},
+{id:'vanguard',  track:'bot',nation:'us',year:1957,month:12,emoji:'💥',outcome:'fail',title:'Vanguard — "Kaputnik"',img:'https://upload.wikimedia.org/wikipedia/commons/5/58/Vanguard_TV3.jpg',desc:'Il tentativo americano di rispondere a Sputnik esplose in diretta TV dopo 2 secondi. Soprannominato "Kaputnik". Umiliazione nazionale.',stats:[{l:'Data',v:'6 dic 1957'},{l:'Durata',v:'2 secondi'},{l:'Soprannome',v:'"Kaputnik"'},{l:'Altitudine',v:'1.2 m'}]},
+{id:'explorer1', track:'bot',nation:'us',year:1958,month:1,emoji:'🦅',outcome:'ok',title:'Explorer 1 — USA in Orbita',img:'https://upload.wikimedia.org/wikipedia/commons/1/1e/Explorer_1_Jan_31_1958.jpg',desc:'Primo satellite USA, scoprì le Fasce di Van Allen. Lanciato dal Jupiter-C di Von Braun il 31 gennaio 1958.',stats:[{l:'Lancio',v:'31 gen 1958'},{l:'Peso',v:'13.97 kg'},{l:'Scoperta',v:'Fasce Van Allen'},{l:'Vettore',v:'Jupiter-C'}]},
+{id:'nasa',      track:'bot',nation:'us',year:1958,month:10,emoji:'🏛️',outcome:'ok',title:'Nasce la NASA',img:'https://upload.wikimedia.org/wikipedia/commons/e/e5/NASA_logo.svg',desc:'Il 1° ottobre 1958 nasce la NASA, inglobando il NACA (fondato 1915). Risposta diretta alla Sputnik Crisis.',stats:[{l:'Data',v:'1 ott 1958'},{l:'Budget',v:'$100M'},{l:'Dipendenti',v:'8.000'},{l:'Eredità',v:'NACA (1915)'}]},
+{id:'luna2',     track:'top',nation:'ussr',year:1959,month:9,emoji:'🌑',outcome:'ok',title:'Luna 2 — Primo Impatto Lunare',img:'https://upload.wikimedia.org/wikipedia/commons/3/3e/The_Soviet_pennants_carried_to_the_Moon_by_Luna_2.jpg',desc:'Primo oggetto artificiale a raggiungere la superficie della Luna, impattando nel Mare Imbrium il 14 settembre 1959.',stats:[{l:'Impatto',v:'14 set 1959'},{l:'Zona',v:'Mare Imbrium'},{l:'Prima',v:'Oggetto su Luna'},{l:'Peso',v:'390 kg'}]},
+{id:'gagarin',   track:'top',nation:'ussr',year:1961,month:4,emoji:'☭',outcome:'ok',title:'Gagarin — Primo Uomo in Orbita',img:'https://upload.wikimedia.org/wikipedia/commons/0/09/Yuri_Gagarin_in_Sokol_suit.jpg',desc:'"Поехали!" Yuri Gagarin diventa il primo essere umano a orbitare la Terra con Vostok 1. 108 minuti, 1 orbita.',stats:[{l:'Pilota',v:'Yuri Gagarin'},{l:'Durata',v:'108 minuti'},{l:'Orbite',v:'1'},{l:'Data',v:'12 apr 1961'}]},
+{id:'shepard',   track:'bot',nation:'us',year:1961,month:5,emoji:'🦅',outcome:'ok',title:'Alan Shepard — Primo Americano',img:'https://upload.wikimedia.org/wikipedia/commons/7/75/Alan_Shepard_in_spacesuit.jpg',desc:'Alan Shepard è il primo americano nello spazio: volo suborbitale di 15 minuti con Freedom 7, solo 23 giorni dopo Gagarin.',stats:[{l:'Pilota',v:'Alan Shepard'},{l:'Durata',v:'15 min 22 s'},{l:'Tipo',v:'Suborbitale'},{l:'Data',v:'5 mag 1961'}]},
+{id:'glenn',     track:'bot',nation:'us',year:1962,month:2,emoji:'🌍',outcome:'ok',title:'John Glenn — USA in Orbita',img:'https://upload.wikimedia.org/wikipedia/commons/0/0d/John_Glenn_in_Friendship_7_capsule_crop.jpg',desc:'John Glenn è il primo americano a orbitare la Terra: 3 orbite in 4h 55min con Friendship 7.',stats:[{l:'Pilota',v:'John Glenn'},{l:'Orbite',v:'3'},{l:'Durata',v:'4 ore 55 min'},{l:'Data',v:'20 feb 1962'}]},
+{id:'tereshkova',track:'top',nation:'ussr',year:1963,month:6,emoji:'👩',outcome:'ok',title:'Tereshkova — Prima Donna',img:'https://upload.wikimedia.org/wikipedia/commons/9/97/Valentina_Tereshkova_spacesuit.jpg',desc:'Valentina Tereshkova diventa la prima donna nello spazio con Vostok 6: 48 orbite in 3 giorni.',stats:[{l:'Pilota',v:'V. Tereshkova'},{l:'Orbite',v:'48'},{l:'Durata',v:'70 h 50 min'},{l:'Data',v:'16 giu 1963'}]},
+{id:'leonov',    track:'top',nation:'ussr',year:1965,month:3,emoji:'🧑‍🚀',outcome:'ok',title:'Leonov — Prima EVA',img:'https://upload.wikimedia.org/wikipedia/commons/7/76/Leonov_spacewalk_1965.jpg',desc:'Alexei Leonov compie la prima passeggiata spaziale: 12 minuti fuori dalla capsula. La tuta si gonfiò — rientrò a fatica.',stats:[{l:'Cosmonauta',v:'Alexei Leonov'},{l:'EVA',v:'12 min 9 s'},{l:'Problema',v:'Tuta gonfia'},{l:'Data',v:'18 mar 1965'}]},
+{id:'apollo1',   track:'bot',nation:'us',year:1967,month:1,emoji:'🔥',outcome:'fail',title:'Apollo 1 — Incendio sul Pad',img:'https://upload.wikimedia.org/wikipedia/commons/1/1b/Apollo_1_crew.jpg',desc:'Grissom, White e Chaffee morirono in un incendio durante una prova a terra. O₂ puro + cavo difettoso. Apollo fermo 18 mesi.',stats:[{l:'Vittime',v:'Grissom, White, Chaffee'},{l:'Data',v:'27 gen 1967'},{l:'Causa',v:'Incendio in O₂ puro'},{l:'Stop',v:'18 mesi'}]},
+{id:'apollo8',   track:'bot',nation:'us',year:1968,month:12,emoji:'🌕',outcome:'ok',title:'Apollo 8 — Primo Volo Lunare',img:'https://upload.wikimedia.org/wikipedia/commons/a/a8/NASA_Apollo_8_Dec_24_1968.jpg',desc:'Borman, Lovell e Anders diventano i primi a orbitare la Luna. La foto "Earthrise" è una delle più influenti della storia.',stats:[{l:'Equipaggio',v:'Borman, Lovell, Anders'},{l:'Orbite lunari',v:'10'},{l:'Foto',v:'Earthrise'},{l:'Data',v:'dic 1968'}]},
+{id:'apollo11',  track:'bot',nation:'us',year:1969,month:7,emoji:'👨‍🚀',outcome:'ok',title:'Apollo 11 — Primo Uomo sulla Luna',img:'https://upload.wikimedia.org/wikipedia/commons/9/9c/Aldrin_Apollo_11_original.jpg',desc:'"One small step for man, one giant leap for mankind." Armstrong e Aldrin camminano sulla Luna il 20 luglio 1969. 600 milioni di persone in TV.',stats:[{l:'Equipaggio',v:'Armstrong, Aldrin, Collins'},{l:'EVA',v:'2h 31min'},{l:'Campioni',v:'21.5 kg'},{l:'Data',v:'20 lug 1969'}]},
+{id:'apollo13',  track:'bot',nation:'us',year:1970,month:4,emoji:'💥',outcome:'fail',title:'Apollo 13 — Houston, Problema!',img:'https://upload.wikimedia.org/wikipedia/commons/2/29/AS13-59-8500.jpg',desc:'Tank O₂ esploso a 330.000 km dalla Terra. Equipaggio sopravvissuto usando il LEM come scialuppa. Il più grande salvataggio spaziale.',stats:[{l:'Equipaggio',v:'Lovell, Swigert, Haise'},{l:'Problema',v:'Tank O₂ esploso'},{l:'Salvati con',v:'LEM lifeboat'},{l:'Data',v:'13 apr 1970'}]},
+{id:'salyut1',   track:'top',nation:'ussr',year:1971,month:4,emoji:'🛸',outcome:'ok',title:'Salyut 1 — Prima Stazione Spaziale',img:'https://upload.wikimedia.org/wikipedia/commons/5/56/Salyut_1.jpg',desc:'Prima stazione spaziale della storia. L\'equipaggio di Soyuz 11 ci visse 23 giorni, poi morì al rientro per decompressione.',stats:[{l:'Lancio',v:'19 apr 1971'},{l:'Peso',v:'18.900 kg'},{l:'Missioni',v:'Soyuz 10, 11'},{l:'Prima',v:'Stazione spaziale'}]},
+{id:'mars3',     track:'top',nation:'ussr',year:1971,month:12,emoji:'🔴',outcome:'ok',title:'Mars 3 — Primo su Marte',img:'https://upload.wikimedia.org/wikipedia/commons/5/57/Mars_3_lander.jpg',desc:'Prima sonda ad atterrare su Marte. Trasmise per soli 20 secondi nel mezzo di una tempesta di polvere globale.',stats:[{l:'Data',v:'2 dic 1971'},{l:'Trasmissione',v:'20 secondi'},{l:'Condizioni',v:'Tempesta di polvere'},{l:'Prima',v:'Su Marte'}]},
+{id:'apollo14',  track:'bot',nation:'us',year:1971,month:1,emoji:'⛳',outcome:'ok',title:'Apollo 14 — Shepard sulla Luna',img:'https://upload.wikimedia.org/wikipedia/commons/e/e1/Edgar_Mitchell_EVA.jpg',desc:'Alan Shepard cammina sulla Luna e gioca a golf con strumenti improvvisati. Mitchell raccoglie 43 kg di campioni.',stats:[{l:'Equipaggio',v:'Shepard, Mitchell'},{l:'Golf',v:'Sì, sulla Luna!'},{l:'Campioni',v:'43 kg'},{l:'Data',v:'gen 1971'}]},
+{id:'apollo17',  track:'bot',nation:'us',year:1972,month:12,emoji:'🌌',outcome:'ok',title:'Apollo 17 — Ultimo Allunaggio',img:'https://upload.wikimedia.org/wikipedia/commons/e/e7/Apollo_17_Cernan_on_Moon.jpg',desc:'Ultima missione Apollo. Eugene Cernan è l\'ultimo uomo sulla Luna. "We shall return." Non ci siamo mai tornati.',stats:[{l:'Equipaggio',v:'Cernan, Schmitt, Evans'},{l:'EVA',v:'22 ore'},{l:'Campioni',v:'110.5 kg'},{l:'Data',v:'dic 1972'}]},
+{id:'skylab',    track:'bot',nation:'us',year:1973,month:5,emoji:'🔭',outcome:'ok',title:'Skylab — Prima Stazione USA',img:'https://upload.wikimedia.org/wikipedia/commons/9/9e/Skylab_station.jpg',desc:'Prima stazione spaziale americana. Tre equipaggi per 171 giorni totali.',stats:[{l:'Lancio',v:'14 mag 1973'},{l:'Peso',v:'77 ton'},{l:'Abitate',v:'171 giorni'},{l:'Equipaggi',v:'3'}]},
+{id:'apso',      track:'intl',nation:'intl',year:1975,month:7,emoji:'🤝',outcome:'ok',title:'Apollo-Soyuz — Fine Space Race',img:'https://upload.wikimedia.org/wikipedia/commons/2/27/Apollo_Soyuz_Handshake.jpg',desc:'Primo docking USA-URSS. Stafford e Leonov si strinsero la mano a 222 km sopra l\'Atlantico. Fine ufficiale della Space Race.',stats:[{l:'Apollo',v:'Stafford, Brand, Slayton'},{l:'Soyuz',v:'Leonov, Kubasov'},{l:'Docking',v:'17 lug 1975'},{l:'Insieme',v:'44 ore'}]},
+{id:'viking',    track:'bot',nation:'us',year:1976,month:7,emoji:'🔴',outcome:'ok',title:'Viking 1 & 2 — Marte',img:'https://upload.wikimedia.org/wikipedia/commons/2/20/Mars_Viking_11h016.png',desc:'Prime sonde americane ad atterrare con successo su Marte e trasmettere immagini e dati per anni.',stats:[{l:'Viking 1',v:'20 lug 1976'},{l:'Viking 2',v:'3 set 1976'},{l:'Durata',v:'6+ anni'},{l:'Ricerca',v:'Segni di vita'}]},
+{id:'voyager',   track:'bot',nation:'us',year:1977,month:9,emoji:'⭐',outcome:'ok',title:'Voyager 1 & 2 — Grand Tour',img:'https://upload.wikimedia.org/wikipedia/commons/4/43/Voyager_1_probe.jpg',desc:'Lancio di Voyager 1 e 2. Iniziano il Grand Tour dei pianeti esterni. Voyager 1 è nello spazio interstellare dal 2012.',stats:[{l:'Lancio',v:'ago-set 1977'},{l:'Giove',v:'1979'},{l:'Interstellare',v:'2012 (V1)'},{l:'Distanza',v:'>24 mld km'}]},
+{id:'sts1',      track:'bot',nation:'us',year:1981,month:4,emoji:'🛸',outcome:'ok',title:'STS-1 Columbia — Primo Shuttle',img:'https://upload.wikimedia.org/wikipedia/commons/8/87/STS-1_landing.jpg',desc:'Primo volo dello Space Shuttle Columbia con Young e Crippen. Primo veicolo orbitale riutilizzabile della storia.',stats:[{l:'Equipaggio',v:'Young, Crippen'},{l:'Orbite',v:'36'},{l:'Durata',v:'54 ore'},{l:'Data',v:'12 apr 1981'}]},
+{id:'challenger',track:'bot',nation:'us',year:1986,month:1,emoji:'💀',outcome:'fail',title:'Challenger — Disastro',img:'https://upload.wikimedia.org/wikipedia/commons/9/9f/Challenger_flight_51-l_crew.jpg',desc:'Lo Shuttle Challenger esplose 73 secondi dopo il lancio. 7 morti inclusa la maestra Christa McAuliffe. O-ring difettosi nel freddo.',stats:[{l:'Data',v:'28 gen 1986'},{l:'Vittime',v:'7 astronauti'},{l:'Causa',v:'O-ring difettosi'},{l:'Stop',v:'32 mesi'}]},
+{id:'mir',       track:'top',nation:'ussr',year:1986,month:2,emoji:'⭐',outcome:'ok',title:'Mir — Prima Stazione Permanente',img:'https://upload.wikimedia.org/wikipedia/commons/2/21/Mir_space_station-2.jpg',desc:'Mir fu la prima stazione spaziale permanentemente abitata (1986-2001). 125 astronauti di 12 paesi. Record: Polyakov 437 giorni.',stats:[{l:'Lancio',v:'19 feb 1986'},{l:'Vita',v:'15 anni'},{l:'Astronauti',v:'125'},{l:'Record',v:'437 gg Polyakov'}]},
+{id:'hubble',    track:'bot',nation:'us',year:1990,month:4,emoji:'🔭',outcome:'ok',title:'Hubble Space Telescope',img:'https://upload.wikimedia.org/wikipedia/commons/3/3f/HST-SM4.jpeg',desc:'Hubble lanciato il 24 aprile 1990. Specchio difettoso corretto nel 1993. Ha rivoluzionato l\'astronomia con oltre 1.5 milioni di immagini.',stats:[{l:'Lancio',v:'24 apr 1990'},{l:'Specchio',v:'2.4 m'},{l:'Orbita',v:'547 km'},{l:'Immagini',v:'>1.5 milioni'}]},
+{id:'pathfinder',track:'bot',nation:'us',year:1997,month:7,emoji:'🤖',outcome:'ok',title:'Mars Pathfinder & Sojourner',img:'https://upload.wikimedia.org/wikipedia/commons/b/b9/PIA01551.jpg',desc:'Prima missione con rover su Marte. Sojourner percorse ~100 m in 83 giorni, aprendo l\'era dell\'esplorazione robotica.',stats:[{l:'Data',v:'4 lug 1997'},{l:'Rover',v:'Sojourner'},{l:'Durata',v:'83 giorni'},{l:'Distanza',v:'~100 m'}]},
+{id:'iss',       track:'intl',nation:'intl',year:1998,month:11,emoji:'🌍',outcome:'ok',title:'ISS — Costruzione Inizia',img:'https://upload.wikimedia.org/wikipedia/commons/0/04/International_Space_Station_after_undocking_of_STS-132.jpg',desc:'Inizia la costruzione dell\'ISS. Dal 2 novembre 2000 è ininterrottamente abitata da 15 nazioni.',stats:[{l:'Primo modulo',v:'nov 1998'},{l:'Nazioni',v:'15'},{l:'Prima équipe',v:'2 nov 2000'},{l:'Ancora abitata',v:'Sì'}]},
+{id:'columbia',  track:'bot',nation:'us',year:2003,month:2,emoji:'💀',outcome:'fail',title:'Columbia — Disastro al Rientro',img:'https://upload.wikimedia.org/wikipedia/commons/4/4e/Sts107-crew.jpg',desc:'Lo Shuttle Columbia si disintegrò al rientro il 1° febbraio 2003. 7 morti. Scudo termico danneggiato durante il lancio.',stats:[{l:'Data',v:'1 feb 2003'},{l:'Vittime',v:'7 astronauti'},{l:'Causa',v:'Scudo termico'},{l:'Stop',v:'2.5 anni'}]},
+{id:'spirit',    track:'bot',nation:'us',year:2004,month:1,emoji:'🤖',outcome:'ok',title:'Spirit & Opportunity su Marte',img:'https://upload.wikimedia.org/wikipedia/commons/1/1b/NASA_Mars_Rover.jpg',desc:'I rover gemelli superano enormemente le aspettative. Opportunity sopravvive 15 anni percorrendo 45 km su Marte.',stats:[{l:'Spirit',v:'6 anni attivo'},{l:'Opportunity',v:'15 anni, 45 km'},{l:'Obiettivo',v:'Segni di acqua'},{l:'Anno',v:'2004'}]},
+{id:'ss1',       track:'bot',nation:'priv',year:2004,month:6,emoji:'🏆',outcome:'ok',title:'SpaceShipOne — X Prize',img:'https://upload.wikimedia.org/wikipedia/commons/5/53/SpaceShipOne_Restoration.jpg',desc:'SpaceShipOne vince l\'Ansari X Prize: primo veicolo privato a raggiungere lo spazio due volte in due settimane. Apre l\'era commerciale.',stats:[{l:'Data',v:'21 giu 2004'},{l:'X Prize',v:'$10M'},{l:'Altitudine',v:'>100 km'},{l:'Finanziato da',v:'Paul Allen'}]},
+{id:'falcon1',   track:'bot',nation:'priv',year:2008,month:9,emoji:'🚀',outcome:'ok',title:'Falcon 1 — SpaceX in Orbita',img:'https://upload.wikimedia.org/wikipedia/commons/e/ef/Falcon_1_flight_4.jpg',desc:'Dopo 3 fallimenti il Falcon 1 diventa il primo razzo privato in orbita. Musk aveva investito il suo ultimo denaro. SpaceX era a un passo dal fallimento.',stats:[{l:'Data',v:'28 set 2008'},{l:'Tentativo',v:'4° (dopo 3 fail)'},{l:'Prima',v:'Razzo privato in orbita'},{l:'Vettore',v:'Falcon 1'}]},
+{id:'curiosity', track:'bot',nation:'us',year:2012,month:8,emoji:'🔬',outcome:'ok',title:'Curiosity su Marte',img:'https://upload.wikimedia.org/wikipedia/commons/f/f3/Curiosity_Self-Portrait_at_%27Big_Sky%27_Drilling_Site.jpg',desc:'Il rover più avanzato della NASA atterra nel cratere Gale su Marte. Ancora operativo nel 2025.',stats:[{l:'Data',v:'6 ago 2012'},{l:'Posizione',v:'Cratere Gale'},{l:'Peso',v:'899 kg'},{l:'Stato',v:'Ancora operativo'}]},
+{id:'dragon_iss',track:'bot',nation:'priv',year:2012,month:5,emoji:'🐉',outcome:'ok',title:'SpaceX Dragon — ISS',img:'https://upload.wikimedia.org/wikipedia/commons/7/7e/SpaceX_Dragon_berthed_to_ISS_%28ISS030-E-031425%29.jpg',desc:'SpaceX Dragon diventa la prima navicella commerciale ad attraccare alla ISS il 25 maggio 2012.',stats:[{l:'Data',v:'25 mag 2012'},{l:'Prima',v:'Capsula privata ISS'},{l:'Missione',v:'CRS-1 cargo'},{l:'Vettore',v:'Falcon 9'}]},
+{id:'falcon9l',  track:'bot',nation:'priv',year:2015,month:12,emoji:'🦾',outcome:'ok',title:'Falcon 9 — Booster Atterra!',img:'https://upload.wikimedia.org/wikipedia/commons/7/7a/Falcon_9_first_stage_landing_on_LZ-1.jpg',desc:'SpaceX fa atterrare il primo booster orbitale il 21 dicembre 2015. Rivoluzionò l\'economia spaziale.',stats:[{l:'Data',v:'21 dic 2015'},{l:'Luogo',v:'LZ-1 Cape Canaveral'},{l:'Prima',v:'Booster orbitale riutilizzato'},{l:'Missione',v:'ORBCOMM OG2'}]},
+{id:'rosetta',   track:'intl',nation:'intl',year:2014,month:11,emoji:'☄️',outcome:'ok',title:'Rosetta & Philae — Cometa',img:'https://upload.wikimedia.org/wikipedia/commons/9/9b/Comet_67P_on_19_September_2014_NavCam.jpg',desc:'La sonda ESA Rosetta orbita la cometa 67P e il lander Philae atterra sulla sua superficie — prima volta nella storia.',stats:[{l:'Agenzia',v:'ESA'},{l:'Cometa',v:'67P/Churyumov'},{l:'Prima',v:'Atterraggio su cometa'},{l:'Anno',v:'2014'}]},
+{id:'blackhole', track:'intl',nation:'intl',year:2019,month:4,emoji:'🕳️',outcome:'ok',title:'Prima Foto di un Buco Nero',img:'https://upload.wikimedia.org/wikipedia/commons/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg',desc:'L\'Event Horizon Telescope mostra per la prima volta l\'ombra di un buco nero: il centro di M87, a 55 milioni di anni luce.',stats:[{l:'Buco nero',v:'M87*'},{l:'Distanza',v:'55 milioni a.l.'},{l:'Massa',v:'6.5 miliardi M☉'},{l:'Anno',v:'2019'}]},
+{id:'crewdragon',track:'bot',nation:'priv',year:2020,month:5,emoji:'👨‍🚀',outcome:'ok',title:'Crew Dragon — Astronauti NASA',img:'https://upload.wikimedia.org/wikipedia/commons/1/10/Crew_Dragon_%22Endeavour%22_approaches_the_ISS_%28cropped%29.jpg',desc:'SpaceX Crew Dragon riporta gli USA al lancio umano. Prima capsula privata con astronauti NASA. Fine della dipendenza da Soyuz.',stats:[{l:'Data',v:'30 mag 2020'},{l:'Equipaggio',v:'Hurley, Behnken'},{l:'Prima',v:'Capsula privata + NASA'},{l:'Fine',v:'Dipendenza Soyuz'}]},
+{id:'persev',    track:'bot',nation:'us',year:2021,month:2,emoji:'🚁',outcome:'ok',title:'Perseverance & Ingenuity',img:'https://upload.wikimedia.org/wikipedia/commons/3/31/Ingenuity_Helicopter_on_Mars.jpg',desc:'Perseverance atterra su Marte con l\'elicottero Ingenuity, che compie il primo volo motorizzato su un altro pianeta (72+ voli).',stats:[{l:'Data',v:'18 feb 2021'},{l:'Ingenuity',v:'72+ voli'},{l:'Prima',v:'Volo su altro pianeta'},{l:'Cratere',v:'Jezero'}]},
+{id:'tiangong',  track:'top',nation:'ussr',year:2021,month:4,emoji:'🐉',outcome:'ok',title:'Tiangong — Stazione Cinese',img:'https://upload.wikimedia.org/wikipedia/commons/b/b6/China_Space_Station_Tiangong_2022.jpg',desc:'La Cina lancia il modulo Tianhe della stazione Tiangong, diventando il terzo paese ad avere una propria stazione spaziale.',stats:[{l:'Lancio Tianhe',v:'apr 2021'},{l:'Paese',v:'Cina'},{l:'Terzo paese',v:'Con stazione propria'},{l:'Stato',v:'Operativa'}]},
+{id:'jwst',      track:'intl',nation:'intl',year:2021,month:12,emoji:'🌌',outcome:'ok',title:'James Webb Space Telescope',img:'https://upload.wikimedia.org/wikipedia/commons/4/40/James_Webb_Space_Telescope_2009_top.jpg',desc:'Il telescopio più potente mai costruito. Osserva in infrarosso le prime galassie dell\'universo a 13.7 miliardi di anni luce.',stats:[{l:'Lancio',v:'25 dic 2021'},{l:'Specchio',v:'6.5 m'},{l:'Orbita',v:'L2 (1.5M km)'},{l:'Prima luce',v:'giu 2022'}]},
+{id:'sls',       track:'bot',nation:'us',year:2022,month:11,emoji:'🌕',outcome:'ok',title:'Artemis I — SLS verso la Luna',img:'https://upload.wikimedia.org/wikipedia/commons/e/e3/Artemis-1_launch_-_official_NASA_photo.jpg',desc:'Primo lancio del SLS, il razzo NASA più potente della storia. Missione non pilotata attorno alla Luna con la capsula Orion.',stats:[{l:'Data',v:'16 nov 2022'},{l:'Spinta',v:'39.144 kN'},{l:'Orbita',v:'Retrograde lunare'},{l:'Distanza',v:'1.3 milioni km'}]},
+{id:'starship',  track:'bot',nation:'priv',year:2023,month:4,emoji:'🚀',outcome:'fail',title:'Starship FT1 — Primo Lancio',img:'https://upload.wikimedia.org/wikipedia/commons/9/9c/Starship_IFT-1_%28cropped%29.jpg',desc:'Primo test del Starship, il razzo più potente mai costruito (74.000 kN, 121 m). Si disintegrò dopo 4 minuti ma aveva lasciato il suolo.',stats:[{l:'Data',v:'20 apr 2023'},{l:'Durata',v:'~4 minuti'},{l:'Altezza',v:'121 m'},{l:'Spinta',v:'74.000 kN'}]},
+{id:'chopsticks',track:'bot',nation:'priv',year:2024,month:10,emoji:'🦾',outcome:'ok',title:'Starship — Booster Catturato!',img:'https://upload.wikimedia.org/wikipedia/commons/a/a0/SpaceX_Starship_IFT-5_booster_catch_%28cropped%29.jpg',desc:'Il booster Super Heavy fu catturato in volo dalle "Mechazilla Chopsticks" della torre di lancio — prima volta nella storia per un razzo orbitale.',stats:[{l:'Data',v:'13 ott 2024'},{l:'Prima',v:'Booster catturato in volo'},{l:'Braccia',v:'Mechazilla Chopsticks'},{l:'Impatto',v:'Riutilizzabilità totale'}]},
+{id:'artemis2',  track:'bot',nation:'us',year:2026,month:4,emoji:'👩‍🚀',outcome:'ok',title:'Artemis II — Prima Donna verso la Luna',img:'https://upload.wikimedia.org/wikipedia/commons/b/b3/Artemis_II_patch.png',desc:'Il programma Artemis prevede di riportare esseri umani sulla Luna, inclusa la prima donna. Artemis II sarà la prima missione circumlunare con equipaggio dal 1972.',stats:[{l:'Previsto',v:'2026'},{l:'Prima donna',v:'Verso la Luna'},{l:'Tipo',v:'Circumlunare'},{l:'Equipaggio',v:'4 astronauti'}]},
+];
+
+/* ── STELLE ── */
+(function(){const c=document.getElementById('stars'),ctx=c.getContext('2d');function draw(){c.width=innerWidth;c.height=innerHeight;for(let i=0;i<350;i++){const x=Math.random()*c.width,y=Math.random()*c.height,r=Math.random()*1.3,a=.1+Math.random()*.6;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();}}draw();addEventListener('resize',draw);})();
+
+const TW=PAD+(E-S+1)*YW;
+const vp=document.getElementById('vp'),inner=document.getElementById('inner'),axisL=document.getElementById('axisline');
+inner.style.width=TW+'px';
+
+function vpH(){return vp.offsetHeight;}
+function tH(){return Math.floor((vpH()-48)/2);}
+function aT(){return tH();}
+
+function setLayout(){inner.style.height=vpH()+'px';axisL.style.top=aT()+'px';}
+setLayout();
+
+function buildYears(){
+  inner.querySelectorAll('.ylbl,.ytick').forEach(e=>e.remove());
+  const at=aT();
+  for(let y=S;y<=E;y+=10){
+    const x=PAD+(y-S)*YW;
+    const lbl=document.createElement('div');lbl.className='ylbl';lbl.style.cssText=`left:${x}px;top:${at+15}px`;lbl.textContent=y;inner.appendChild(lbl);
+    const tk=document.createElement('div');tk.className='ytick';tk.style.cssText=`left:${x}px;top:${at-8}px;height:16px`;inner.appendChild(tk);
+  }
+}
+buildYears();
+
+function getRow(x,slots){for(let r=0;r<ROWS;r++)if(!slots.some(s=>s.r===r&&Math.abs(s.x-x)<CW+12)){slots.push({x,r});return r;}return 0;}
+const topSlots=[],botSlots=[],jSlots=[];
+
+EVT.sort((a,b)=>(a.year+(a.month||6)/12)-(b.year+(b.month||6)/12)).forEach(ev=>{
+  const cx=PAD+(ev.year-S+((ev.month||6)-1)/12)*YW;
+  const t=THEME[ev.nation]||THEME.us;
+  const card=document.createElement('div');
+  card.className='card';
+  card.style.cssText=`border-left:3px solid ${t.col};width:${CW}px;`;
+
+  /* img con referrerpolicy + fallback emoji */
+  const imgEl=document.createElement('img');
+  imgEl.className='cimg';imgEl.alt=ev.title;
+  imgEl.referrerPolicy='no-referrer';
+  imgEl.loading='lazy';imgEl.src=ev.img;
+  imgEl.onerror=function(){
+    this.style.display='none';
+    const fb=document.createElement('div');
+    fb.className='cimg-fb';fb.style.background=t.bg;fb.textContent=ev.emoji||t.emoji;
+    card.insertBefore(fb,card.querySelector('.cbody'));
+  };
+  card.appendChild(imgEl);
+
+  const body=document.createElement('div');body.className='cbody';
+  const yr=document.createElement('div');yr.className='cyr';yr.textContent=ev.year+(ev.month?'.'+String(ev.month).padStart(2,'0'):'');body.appendChild(yr);
+  const ttl=document.createElement('div');ttl.className='ctitle';ttl.textContent=ev.title;body.appendChild(ttl);
+  const bdg=document.createElement('span');bdg.className='cbadge '+(ev.outcome==='fail'?'fail':'ok');bdg.textContent=ev.outcome==='fail'?'Fallimento':'Successo';body.appendChild(bdg);
+  card.appendChild(body);
+  card.addEventListener('click',()=>openModal(ev,t));
+  card.addEventListener('touchend',e=>{e.preventDefault();openModal(ev,t);});
+
+  const th=tH(),at=aT();
+  if(ev.track==='top'){
+    const row=getRow(cx,topSlots),fromBottom=10+row*(CH+GAP),top=th-fromBottom-CH;
+    card.style.left=(cx-CW/2)+'px';card.style.top=Math.max(2,top)+'px';
+    const conn=document.createElement('div');conn.className='conn';conn.style.cssText=`left:${cx}px;top:${Math.max(2,top)+CH}px;height:${Math.max(0,th-(Math.max(2,top)+CH))}px;`;inner.appendChild(conn);
+  } else if(ev.track==='bot'){
+    const row=getRow(cx,botSlots),fromTop=10+row*(CH+GAP),top=at+48+fromTop;
+    card.style.left=(cx-CW/2)+'px';card.style.top=top+'px';
+    const conn=document.createElement('div');conn.className='conn';conn.style.cssText=`left:${cx}px;top:${at+1}px;height:${fromTop+48}px;`;inner.appendChild(conn);
+  } else {
+    const row=getRow(cx,jSlots),top=at-CH/2+row*(CH+GAP)*0.55;
+    card.style.left=(cx-CW/2)+'px';card.style.top=top+'px';
+  }
+  inner.appendChild(card);
+});
+
+/* progress */
+const pb=document.getElementById('pb'),fyr=document.getElementById('fyr');
+vp.addEventListener('scroll',()=>{const max=TW-vp.offsetWidth;pb.style.width=(max>0?vp.scrollLeft/max*100:0)+'%';fyr.textContent=Math.min(E-1,Math.max(S,Math.round(S+vp.scrollLeft/YW)));},{passive:true});
+
+/* drag */
+let drag=false,dragX=0,dragSL=0;
+vp.addEventListener('mousedown',e=>{if(e.target.closest('.card'))return;drag=true;dragX=e.clientX;dragSL=vp.scrollLeft;});
+window.addEventListener('mousemove',e=>{if(!drag)return;vp.scrollLeft=dragSL-(e.clientX-dragX);});
+window.addEventListener('mouseup',()=>drag=false);
+
+/* modal */
+function openModal(ev,t){
+  const mh=document.getElementById('mhead'),mhf=document.getElementById('mhead-fb');
+  mh.style.display='block';mhf.style.display='none';
+  mh.referrerPolicy='no-referrer';mh.src=ev.img;
+  mh.onerror=function(){this.style.display='none';mhf.style.display='flex';mhf.style.background=t.bg;mhf.textContent=ev.emoji||t.emoji;};
+  document.getElementById('mnat').style.color=t.col;
+  document.getElementById('mnat').textContent=ev.nation.toUpperCase()+' · '+(ev.outcome==='fail'?'FALLIMENTO':'SUCCESSO');
+  document.getElementById('mtitle').style.color=t.col;
+  document.getElementById('mtitle').textContent=ev.title;
+  document.getElementById('mdate').textContent=ev.year+(ev.month?' — '+MN[ev.month]:'');
+  document.getElementById('mdesc').textContent=ev.desc;
+  const ms=document.getElementById('mstats');ms.innerHTML='';
+  (ev.stats||[]).forEach(s=>{const d=document.createElement('div');d.className='sc';d.innerHTML=`<div class="sl">${s.l}</div><div class="sv" style="color:${t.col}">${s.v}</div>`;ms.appendChild(d);});
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('mclose').addEventListener('click',closeModal);
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+window.addEventListener('resize',()=>{setLayout();buildYears();});
+</script>
+</body>
+</html>
